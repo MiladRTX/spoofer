@@ -67,7 +67,7 @@ Row buttons: **Open / Close**, **Validate** (re-run the live check), **Delete** 
 ## Repository layout
 
 ```
-spoof/
+spoofer/
 ├─ app/
 │  └─ Spoof/                 Windows desktop app (.NET 10 WPF)
 │     ├─ Spoof.csproj
