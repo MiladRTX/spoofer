@@ -23,4 +23,10 @@
     <Using Remove="System.Drawing" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- Bundled engine payload (src + playwright-core + node.exe), built by scripts/publish.ps1 -->
+    <EmbeddedResource Include="payload\engine.zip" LogicalName="engine.zip" Condition="Exists('payload\engine.zip')" />
+  </ItemGroup>
+
 </Project>

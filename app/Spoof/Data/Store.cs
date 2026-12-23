@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
+using System.Reflection;
 using System.Text.Json;
 using System.Windows.Media;
 
@@ -66,15 +68,44 @@ public static class Store
 
     static string FindRoot()
     {
+        // Developer / repo mode: run straight from the source tree.
         var dir = AppContext.BaseDirectory;
         for (int i = 0; i < 10 && dir is not null; i++)
         {
             if (File.Exists(Path.Combine(dir, "src", "launch.js"))) return dir;
             dir = Directory.GetParent(dir)?.FullName;
         }
-        // fall back: <this repo>\uber-spoof next to the app folder
-        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        // Standalone exe: extract the bundled engine (src + playwright-core + node.exe).
+        return ExtractEngine();
     }
+
+    /// <summary>Extracts the engine payload embedded in the exe to %LOCALAPPDATA%\Spoof\engine on first run.</summary>
+    static string ExtractEngine()
+    {
+        var target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Spoof", "engine");
+        var marker = Path.Combine(target, ".version");
+        const string version = "1.0.0";
+        bool ready = File.Exists(marker)
+            && File.ReadAllText(marker).Trim() == version
+            && File.Exists(Path.Combine(target, "src", "launch.js"));
+        if (!ready)
+        {
+            Directory.CreateDirectory(target);
+            using var res = Assembly.GetExecutingAssembly().GetManifestResourceStream("engine.zip");
+            if (res is not null)
+            {
+                var tmp = Path.Combine(Path.GetTempPath(), "spoof-engine-" + Guid.NewGuid().ToString("N") + ".zip");
+                using (var fs = File.Create(tmp)) res.CopyTo(fs);
+                ZipFile.ExtractToDirectory(tmp, target, overwriteFiles: true);
+                try { File.Delete(tmp); } catch { }
+                File.WriteAllText(marker, version);
+            }
+        }
+        return target;
+    }
+
+    /// <summary>Bundled node.exe when running standalone, otherwise node from PATH.</summary>
+    public static string NodeExe => File.Exists(Path.Combine(Root, "node.exe")) ? Path.Combine(Root, "node.exe") : "node";
 
     public static string NextProfileName()
     {
@@ -107,7 +138,7 @@ public static class Store
         if (Running.ContainsKey(name)) return;
         var psi = new ProcessStartInfo
         {
-            FileName = "node",
+            FileName = NodeExe,
             WorkingDirectory = Root,
             UseShellExecute = false,
             CreateNoWindow = true,

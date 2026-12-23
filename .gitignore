@@ -8,6 +8,7 @@ profiles/*
 
 # build output
 dist/
+app/Spoof/payload/
 app/**/bin/
 app/**/obj/
 *.pdb

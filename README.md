@@ -10,9 +10,10 @@ A native Windows desktop app + Node.js engine that manages **one isolated browse
 
 Grab **`Spoof.exe`** from the **Releases** page of this repository and run it.
 
-- Single file, self-contained — **no .NET install needed** (Windows 10/11 x64)
+- Single file, self-contained — **nothing to install**: no .NET, no Node.js (both the Node runtime and the engine are bundled inside the exe)
+- The only requirement is **Google Chrome** installed in the default location
 - Not code-signed yet, so SmartScreen may warn the first time: **More info → Run anyway**
-- Requires **Node.js** and **Google Chrome** in their default locations (the app drives `node` scripts and launches real Chrome)
+- On first launch the bundled engine is unpacked to `%LOCALAPPDATA%\Spoof\engine`; profiles created by the standalone app live there too (`...\engine\profiles`)
 
 ---
 
@@ -179,7 +180,7 @@ dotnet run --project app\Spoof\Spoof.csproj
 
 - **Stuck on “Et øjeblik …” / “Just a moment…”** — Cloudflare challenge. Close that profile's window and Open it again; the launcher re-warms the profile before arming the spoof.
 - **Card fields don't accept clicks** — make sure you are on the current build (no CDP viewport emulation; payment/subframes excluded from stealth).
-- **`Spoof.exe` won't start** — needs Node.js on `PATH` and Chrome installed (`C:\Program Files\Google\Chrome\Application\chrome.exe`).
+- **`Spoof.exe` won't start / Open does nothing** — Google Chrome must be installed (`C:\Program Files\Google\Chrome\Application\chrome.exe` or `CHROME_PATH` set). If the bundled engine got corrupted, delete `%LOCALAPPDATA%\Spoof` and run the exe again to re-extract.
 - **Want to reset a profile** — Delete it in the app (removes `profiles\<name>`) or delete its `userdata\` folder to re-warm.
 
 ---
