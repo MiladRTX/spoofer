@@ -1,9 +1,9 @@
 {
-  "name": "uber-spoofer",
+  "name": "spoof",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Uber Eats DK browser-profile manager with per-identity fingerprint, isolated cookies and a native Windows desktop app.",
+  "description": "Browser profile manager with per-identity fingerprints, isolated cookies and a native Windows desktop app.",
   "scripts": {
     "validate": "node src/validate.js",
     "launch": "node src/launch.js",
