@@ -1,0 +1,16 @@
+{
+  "name": "uber-spoofer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Uber Eats DK browser-profile manager with per-identity fingerprint, isolated cookies and a native Windows desktop app.",
+  "scripts": {
+    "validate": "node src/validate.js",
+    "launch": "node src/launch.js",
+    "fingerprint": "node src/fingerprint.js",
+    "publish": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish.ps1"
+  },
+  "dependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}

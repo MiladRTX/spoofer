@@ -1,0 +1,215 @@
+﻿<Window x:Class="Spoof.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spoof"
+        Width="940" Height="680" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Spoof.Background}"
+        Foreground="{DynamicResource Spoof.Foreground}"
+        FontFamily="{DynamicResource Spoof.Font}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="212" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{DynamicResource Spoof.Sidebar}"
+                BorderBrush="{DynamicResource Spoof.Border}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,32,12,24">
+                <!-- 12px inset matches the nav labels; the 32px line matches the page title. -->
+                <StackPanel Margin="12,0,12,24" DockPanel.Dock="Top">
+                    <TextBlock FontSize="15" FontWeight="SemiBold" LineHeight="32" LineStackingStrategy="BlockLineHeight" Text="Spoof" />
+                    <TextBlock Style="{StaticResource Spoof.Meta}" Margin="0,4,0,0" LineHeight="20" LineStackingStrategy="BlockLineHeight" Text="local panel" />
+                </StackPanel>
+                <StackPanel Margin="12,0" DockPanel.Dock="Bottom">
+                    <TextBlock Style="{StaticResource Spoof.Meta}" Foreground="{DynamicResource Spoof.Foreground}" Text="Local only" />
+                    <TextBlock Style="{StaticResource Spoof.Meta}" Margin="0,4,0,0" TextWrapping="Wrap" Text="Profiles live in profiles folder." />
+                </StackPanel>
+                <StackPanel>
+                    <RadioButton Style="{StaticResource Spoof.NavItem}" Tag="{Binding ElementName=IdentitiesPage}" IsChecked="True" Checked="OnPageChecked">Identities</RadioButton>
+                    <RadioButton Style="{StaticResource Spoof.NavItem}" Tag="{Binding ElementName=ActivityPage}" Checked="OnPageChecked">Activity</RadioButton>
+                    <RadioButton Style="{StaticResource Spoof.NavItem}" Tag="{Binding ElementName=AboutPage}" Checked="OnPageChecked">About</RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Scrolling pages -->
+        <ScrollViewer x:Name="PageScroll" Grid.Column="1" Style="{StaticResource Spoof.ScrollViewer}">
+            <Grid MaxWidth="760" Margin="32,32,32,16" HorizontalAlignment="Stretch">
+
+                <!-- Overview -->
+                <StackPanel x:Name="IdentitiesPage">
+                    <!-- Buttons share the title's row only, so the hint gets the full width. -->
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Button Content="Delete all" Style="{StaticResource Spoof.DangerButton}" Click="OnDeleteAll" Margin="0,0,8,0"
+                                    IsEnabled="{Binding HasItems, ElementName=ProfileList}" />
+                            <Button Content="+ New identity" Style="{StaticResource Spoof.PrimaryButton}" Click="OnNewIdentity" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Spoof.PageTitle}" Text="Identities" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Spoof.PageHint}" Text="One profile per person — own fingerprint, own cookies, own dId." />
+                    <TextBlock Style="{StaticResource Spoof.BodyMuted}" Margin="0,0,0,24"
+                               Text="New identity → open browser → click Tilmeld dig on ubereats.com/dk." />
+
+                    <!-- -12 cancels the last card's gap, leaving only the page margin below the list. -->
+                    <ItemsControl x:Name="ProfileList" Focusable="False" Margin="0,0,0,-12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Spoof.Card}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <!-- Name + status | actions, centred on one 28px row -->
+                                        <DockPanel Height="28">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                                                <Button Content="{Binding OpenLabel}" Tag="{Binding}" Click="OnToggleOpen" Margin="0,0,8,0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource Spoof.RowPrimary}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Running}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource Spoof.Muted}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource Spoof.ControlBorder}" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Spoof.Foreground}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="Validate" Tag="{Binding}" Click="OnValidate"
+                                                        IsEnabled="{Binding CanValidate}" Style="{StaticResource Spoof.RowOutline}" Margin="0,0,8,0" />
+                                                <Button Content="Delete" Tag="{Binding}" Click="OnDelete"
+                                                        IsEnabled="{Binding CanDelete}" Style="{StaticResource Spoof.RowDanger}" />
+                                            </StackPanel>
+                                            <!-- Left-aligned dock: the pill follows the name, and a long name trims before it. -->
+                                            <DockPanel HorizontalAlignment="Left">
+                                                <Border DockPanel.Dock="Right" Height="20" CornerRadius="10" Padding="8,0" Margin="8,0,0,0"
+                                                        Background="{DynamicResource Spoof.Muted}" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Medium" Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                        </DockPanel>
+
+                                        <DockPanel Margin="0,4,0,0">
+                                            <TextBlock Text="{Binding Created}" Style="{StaticResource Spoof.Meta}" />
+                                            <TextBlock Text="·" Style="{StaticResource Spoof.Meta}" Margin="8,0" />
+                                            <TextBlock Text="{Binding Device}" ToolTip="{Binding Device}" Style="{StaticResource Spoof.Meta}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+
+                                        <Border Style="{StaticResource Spoof.Rule}" Margin="0,12" />
+
+                                        <!-- The right block is as wide as the three buttons (232) and shares their left edge;
+                                             in a narrow window it gives way first so the 36-character id stays whole. -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="92" />
+                                                <ColumnDefinition Width="*" MinWidth="264" />
+                                                <ColumnDefinition Width="16" />
+                                                <ColumnDefinition Width="10*" MaxWidth="232" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="20" />
+                                                <RowDefinition Height="8" />
+                                                <RowDefinition Height="20" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="fingerprint" Style="{StaticResource Spoof.FieldLabel}" />
+                                            <TextBox Grid.Column="1" Text="{Binding Fjs, Mode=OneWay}" ToolTip="{Binding Fjs}" Foreground="{Binding FjsBrush}" Style="{StaticResource Spoof.MonoBox}" />
+                                            <DockPanel Grid.Column="3">
+                                                <TextBlock Text="cloudflare" Width="72" Style="{StaticResource Spoof.FieldLabel}" />
+                                                <TextBlock Text="{Binding Cf}" Foreground="{Binding CfBrush}" Style="{StaticResource Spoof.Mono}" />
+                                            </DockPanel>
+                                            <TextBlock Grid.Row="2" Text="dId" Style="{StaticResource Spoof.FieldLabel}" />
+                                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Did, Mode=OneWay}" ToolTip="{Binding Did}" Style="{StaticResource Spoof.MonoBox}" />
+                                            <DockPanel Grid.Row="2" Grid.Column="3">
+                                                <TextBlock Text="score" Width="72" Style="{StaticResource Spoof.FieldLabel}" />
+                                                <Border CornerRadius="4" Padding="8,0" MinWidth="32" HorizontalAlignment="Left" Background="{Binding ScoreBg}">
+                                                    <TextBlock Text="{Binding ScoreText}" Foreground="{Binding ScoreFg}" FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center" Style="{StaticResource Spoof.Mono}" />
+                                                </Border>
+                                            </DockPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Empty state: follows EmptyHint, the element the code shows and hides. -->
+                    <Border Style="{StaticResource Spoof.Card}" Padding="24,48"
+                            Margin="0,12,0,0" Visibility="{Binding Visibility, ElementName=EmptyHint}">
+                        <StackPanel>
+                            <TextBlock FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Text="No identities yet" />
+                            <TextBlock x:Name="EmptyHint" Visibility="Collapsed" Style="{StaticResource Spoof.BodyMuted}" Margin="0,4,0,0"
+                                       TextAlignment="Center" Text="Press + New identity to create your first one." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- About -->
+                <StackPanel x:Name="AboutPage" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Spoof.PageTitle}" Text="About" />
+                    <TextBlock Style="{StaticResource Spoof.PageHint}" Margin="0,4,0,24"
+                               Text="Panel manages one window per item. Everything is stored locally." />
+                    <Border Style="{StaticResource Spoof.Card}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Open profiles folder" Style="{StaticResource Spoof.OutlineButton}"
+                                        Click="OnOpenFolder" VerticalAlignment="Center" Margin="24,0,0,0" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="13" FontWeight="SemiBold" Text="Project folder" />
+                                    <TextBlock x:Name="RootText" Style="{StaticResource Spoof.LogText}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Style="{StaticResource Spoof.Rule}" />
+                            <TextBlock FontSize="13" FontWeight="SemiBold" Text="Flow" />
+                            <TextBlock Style="{StaticResource Spoof.BodyMuted}" Margin="0,4,0,0"
+                                       Text="New identity → open browser → click Tilmeld dig on ubereats.com/dk." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Activity sits outside PageScroll: the log fills the window and is the only thing that scrolls. -->
+        <Grid x:Name="ActivityPage" Grid.Column="1" MaxWidth="824" Visibility="Collapsed">
+            <DockPanel Margin="32,32,32,24">
+                <DockPanel DockPanel.Dock="Top">
+                    <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource Spoof.OutlineButton}" Click="OnClearLog"
+                            IsEnabled="{Binding HasItems, ElementName=LogList}" />
+                    <TextBlock Style="{StaticResource Spoof.PageTitle}" Text="Activity" />
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Spoof.PageHint}" Margin="0,4,0,24" Text="Live output from the profile scripts." />
+                <Border Style="{StaticResource Spoof.Card}" Padding="0,4">
+                    <Grid>
+                        <ScrollViewer x:Name="LogScroll" Style="{StaticResource Spoof.ScrollViewer}">
+                            <ItemsControl x:Name="LogList" Margin="16,12" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Spoof.LogText}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="No activity yet" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Spoof.BodyMuted}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasItems, ElementName=LogList}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

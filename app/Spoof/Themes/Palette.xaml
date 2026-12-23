@@ -1,0 +1,51 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- shadcn/ui "zinc" palette, dark (same as Panel). -->
+    <SolidColorBrush x:Key="Spoof.Foreground" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="Spoof.Muted" Color="#27272A" />
+    <SolidColorBrush x:Key="Spoof.MutedForeground" Color="#A1A1AA" />
+    <SolidColorBrush x:Key="Spoof.Border" Color="#27272A" />
+    <SolidColorBrush x:Key="Spoof.Accent" Color="#27272A" />
+    <SolidColorBrush x:Key="Spoof.Primary" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="Spoof.PrimaryForeground" Color="#18181B" />
+    <SolidColorBrush x:Key="Spoof.Destructive" Color="#F87171" />
+    <SolidColorBrush x:Key="Spoof.DestructiveSoft" Color="#26F87171" />
+    <SolidColorBrush x:Key="Spoof.Success" Color="#4ADE80" />
+    <SolidColorBrush x:Key="Spoof.SuccessSoft" Color="#1F4ADE80" />
+    <SolidColorBrush x:Key="Spoof.Warning" Color="#EAB55A" />
+    <SolidColorBrush x:Key="Spoof.WarningSoft" Color="#1FEAB55A" />
+
+    <!-- Window: page background, sidebar, cards, focus ring, switch track. -->
+    <SolidColorBrush x:Key="Spoof.Background" Color="#0B0B0D" />
+    <SolidColorBrush x:Key="Spoof.Sidebar" Color="#101013" />
+    <SolidColorBrush x:Key="Spoof.CardBackground" Color="#141417" />
+    <SolidColorBrush x:Key="Spoof.Ring" Color="#71717A" />
+    <SolidColorBrush x:Key="Spoof.SwitchTrack" Color="#3F3F46" />
+
+    <!-- Floating surfaces (menu): lit from above. -->
+    <LinearGradientBrush x:Key="Spoof.Surface" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#1E1E22" />
+        <GradientStop Offset="1" Color="#151518" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Spoof.SurfaceEdge" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#33FFFFFF" />
+        <GradientStop Offset="0.45" Color="#14FFFFFF" />
+        <GradientStop Offset="1" Color="#0DFFFFFF" />
+    </LinearGradientBrush>
+
+    <!-- Menu items: highlight under the pointer, stronger while pressed. -->
+    <SolidColorBrush x:Key="Spoof.ItemHover" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Spoof.ItemPressed" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="Spoof.SegmentHover" Color="#0DFFFFFF" />
+
+    <SolidColorBrush x:Key="Spoof.KbdBackground" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Spoof.KbdBorder" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="Spoof.Divider" Color="#1AFFFFFF" />
+
+    <!-- Buttons: outline edge, hover wash, and a disabled label that still reads (about 4.5:1 on cards). -->
+    <SolidColorBrush x:Key="Spoof.ControlBorder" Color="#3F3F46" />
+    <SolidColorBrush x:Key="Spoof.ButtonHover" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Spoof.DisabledForeground" Color="#7F7F89" />
+
+    <SolidColorBrush x:Key="Spoof.MonoForeground" Color="#D4D4D8" />
+</ResourceDictionary>

@@ -1,0 +1,56 @@
+{
+  "_provenance": {
+    "note": "Hardware presets observed to score fjs_suspect_score=7 on ubereats.com/dk. Measured values, not invented. Re-verify with src/validate.js if Uber/FingerprintJS changes scoring.",
+    "measuredOn": "2026-12-21",
+    "measuredAgainst": "ubereats.com/dk, FingerprintJS Pro via POST /_metadata?v=fjs",
+    "chromeMajor": 159,
+    "warning": "suspect_score is server-side and build-dependent. A preset that scored 7 once is not guaranteed stable. Treat as a starting point, confirm per campaign."
+  },
+  "precisionPresets": [
+    { "rangeMin": 127, "rangeMax": 127, "precision": 23 },
+    { "rangeMin": 127, "rangeMax": 127, "precision": 24 },
+    { "rangeMin": 63, "rangeMax": 63, "precision": 23 }
+  ],
+  "hardwarePresets": [
+    {
+      "name": "win-desktop-1080-nv",
+      "screen": { "w": 1920, "h": 1080, "dpr": 1.25 },
+      "hardwareConcurrency": 8,
+      "deviceMemory": 8,
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "win-office-1050-intel",
+      "screen": { "w": 1680, "h": 1050, "dpr": 1 },
+      "hardwareConcurrency": 12,
+      "deviceMemory": 8,
+      "vendor": "Google Inc. (Intel)",
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "win-laptop-864-intel",
+      "screen": { "w": 1536, "h": 864, "dpr": 1.25 },
+      "hardwareConcurrency": 8,
+      "deviceMemory": 4,
+      "vendor": "Google Inc. (Intel)",
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "win-desktop-1080-intel",
+      "screen": { "w": 1920, "h": 1080, "dpr": 1.25 },
+      "hardwareConcurrency": 8,
+      "deviceMemory": 8,
+      "vendor": "Google Inc. (Intel)",
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "name": "win-desktop-1080-amd",
+      "screen": { "w": 1920, "h": 1080, "dpr": 1 },
+      "hardwareConcurrency": 12,
+      "deviceMemory": 8,
+      "vendor": "Google Inc. (AMD)",
+      "renderer": "ANGLE (AMD, AMD Radeon RX 6600 Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ]
+}

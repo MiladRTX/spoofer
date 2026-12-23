@@ -1,0 +1,13 @@
+﻿import { launchProfile } from '../../src/launch.js';
+const { context, page } = await launchProfile(process.argv[2] || 'p4');
+await page.goto('https://www.ubereats.com/dk/', { waitUntil: 'domcontentloaded' }).catch((e) => console.log('goto', e.message));
+await page.waitForTimeout(6000);
+console.log('title:', await page.title());
+console.log('frames:', page.frames().map((f) => f.url().slice(0, 110)));
+console.log('body:', (await page.locator('body').innerText().catch(() => '')).slice(0, 500).replace(/\n/g, ' | '));
+console.log('html has challenge-stage:', (await page.content()).includes('challenge-stage'));
+await page.screenshot({ path: `profiles/${process.argv[2] || 'p4'}/cf.png` }).catch(() => {});
+await page.waitForTimeout(12000);
+console.log('title2:', await page.title());
+console.log('frames2:', page.frames().map((f) => f.url().slice(0, 110)));
+await context.close();
