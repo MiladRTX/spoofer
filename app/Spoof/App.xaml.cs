@@ -40,6 +40,14 @@ public partial class App : Application
 
         _window = new MainWindow();
         MainWindow = _window;
+        _window.Closed += (_, _) =>
+        {
+            // Closing the window exits the app (and removes the tray icon).
+            Quitting = true;
+            _tray?.Dispose();
+            _tray = null;
+            Shutdown();
+        };
         _window.Show();
 
         _tray = new Tray.TrayIcon();

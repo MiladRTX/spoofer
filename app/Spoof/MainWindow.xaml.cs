@@ -76,14 +76,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         };
         _extTick.Start();
 
-        Closing += (_, e) =>
-        {
-            if (Application.Current is App app && !app.Quitting)
-            {
-                e.Cancel = true;
-                Hide();
-            }
-        };
     }
 
     public void AppendLog(string line)
