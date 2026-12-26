@@ -319,8 +319,8 @@ public static class Store
     {
         KillProfile(name);
         var dir = Path.Combine(ProfilesDir, name);
-        // Chrome may hold the profile for a moment after the kill.
-        for (int i = 0; i < 6; i++)
+        // Chrome may hold the profile for a few seconds after the kill.
+        for (int i = 0; i < 20; i++)
         {
             try
             {
@@ -333,6 +333,16 @@ public static class Store
                 Thread.Sleep(400);
             }
         }
+        // Folder still locked: at least hide it from the list so it can't affect numbering history.
+        try
+        {
+            foreach (var f in new[] { "profile.json", "validation.json" })
+            {
+                var fp = Path.Combine(dir, f);
+                if (File.Exists(fp)) File.Delete(fp);
+            }
+        }
+        catch { }
         Log($"[{name}] delete failed (folder still in use)");
     }
 
@@ -342,7 +352,8 @@ public static class Store
         foreach (var d in Directory.GetDirectories(ProfilesDir))
         {
             var n = Path.GetFileName(d);
-            if (File.Exists(Path.Combine(d, "profile.json"))) DeleteProfile(n);
+            if (n.StartsWith('.')) continue; // keep .gitkeep etc.
+            DeleteProfile(n);
         }
     }
 
