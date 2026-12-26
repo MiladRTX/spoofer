@@ -27,9 +27,11 @@ public sealed class ProfileVm
     public string Status { get; init; } = "closed";
     public Brush StatusBrush { get; init; } = Store.DimBrush;
     public bool Running { get; init; }
+    public bool Validating { get; init; }
     public string OpenLabel => Running ? "Close" : "Open";
-    public bool CanValidate => !Running;
-    public bool CanDelete => !Running;
+    public bool CanOpen => !Validating;
+    public bool CanValidate => !Running && !Validating;
+    public bool CanDelete => !Running && !Validating;
 }
 
 /// <summary>
@@ -52,6 +54,7 @@ public static class Store
     public static readonly Brush RedSoft = Frozen("#26F87171");
 
     static readonly ConcurrentDictionary<string, Process> Running = new();
+    static readonly ConcurrentDictionary<string, string> RunningKind = new();
     static HashSet<string> _external = new();
     static readonly object _extLock = new();
 
@@ -125,6 +128,14 @@ public static class Store
     public static bool IsRunning(string name) =>
         Running.ContainsKey(name) || (_external.Contains(name));
 
+    /// <summary>"validating" while the first-run check is still working, "open" for a browser window, else "closed".</summary>
+    public static string StateOf(string name)
+    {
+        if (Running.ContainsKey(name) && RunningKind.TryGetValue(name, out var k) && k == "validate") return "validating";
+        if (Running.ContainsKey(name) || IsExternal(name)) return "open";
+        return "closed";
+    }
+
     public static void StartValidate(string name) => Start(name, "validate.js", name);
     public static void StartLaunch(string name) => Start(name, "launch.js", name, "https://www.ubereats.com/dk/");
     public static void StartNew()
@@ -156,9 +167,11 @@ public static class Store
         p.Exited += (_, _) =>
         {
             Running.TryRemove(name, out _);
+            RunningKind.TryRemove(name, out _);
             Log($"[{name}] finished (exit {p.ExitCode})");
             Changed?.Invoke();
         };
+        RunningKind[name] = script == "validate.js" ? "validate" : "launch";
         Running[name] = p;
         p.Start();
         p.BeginOutputReadLine();
@@ -184,6 +197,7 @@ public static class Store
         {
             try { proc.Kill(entireProcessTree: true); } catch { }
             Running.TryRemove(name, out _);
+            RunningKind.TryRemove(name, out _);
         }
         else if (IsExternal(name))
         {
@@ -365,7 +379,9 @@ public static class Store
                 catch { }
             }
 
-            bool running = IsRunning(name);
+            string state = StateOf(name);
+            bool validating = state == "validating";
+            bool running = state == "open";
             var vm = new ProfileVm
             {
                 Name = name,
@@ -377,8 +393,9 @@ public static class Store
                 CfBrush = cf == "passed" ? GreenBrush : (cf == "challenged" ? RedBrush : AmberBrush),
                 Did = string.IsNullOrEmpty(dId) ? "—" : dId,
                 Running = running,
-                Status = running ? "Open" : "Closed",
-                StatusBrush = running ? GreenBrush : DimBrush,
+                Validating = validating,
+                Status = validating ? "Running\u2026" : (running ? "Open" : "Closed"),
+                StatusBrush = validating ? AmberBrush : (running ? GreenBrush : DimBrush),
             };
 
             var (scoreText, fg, bg) = score switch
@@ -391,7 +408,7 @@ public static class Store
             list.Add(new ProfileVm
             {
                 Name = vm.Name, Created = vm.Created, Device = vm.Device, Fjs = vm.Fjs, FjsBrush = vm.FjsBrush,
-                Cf = vm.Cf, CfBrush = vm.CfBrush, Did = vm.Did, Running = vm.Running, Status = vm.Status,
+                Cf = vm.Cf, CfBrush = vm.CfBrush, Did = vm.Did, Running = vm.Running, Validating = vm.Validating, Status = vm.Status,
                 StatusBrush = vm.StatusBrush, ScoreText = scoreText, ScoreFg = fg, ScoreBg = bg,
             });
         }

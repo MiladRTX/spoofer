@@ -14,7 +14,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    Visibility _detailsVisibility = Visibility.Collapsed;
+    Visibility _detailsVisibility = Visibility.Visible;
     public Visibility DetailsVisibility
     {
         get => _detailsVisibility;

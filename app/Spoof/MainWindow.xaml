@@ -68,7 +68,7 @@
         <!-- Tabs + details toggle -->
         <DockPanel Grid.Row="1" Margin="30,18,30,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button x:Name="DetailsBtn" Content="Show details" Style="{StaticResource Spoof.GhostButton}" Click="OnToggleDetails" />
+                <Button x:Name="DetailsBtn" Content="Hide details" Style="{StaticResource Spoof.GhostButton}" Click="OnToggleDetails" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="2,0,0,0">
                 <RadioButton Style="{StaticResource TabItem}" Tag="{Binding ElementName=ProfilesPage}" IsChecked="True" Checked="OnPageChecked" Content="Profiles" Margin="0,0,16,0" />
@@ -89,7 +89,7 @@
                                     <StackPanel>
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                                                <Button Content="{Binding OpenLabel}" Tag="{Binding}" Click="OnToggleOpen" MinWidth="92" Margin="0,0,8,0">
+                                                <Button Content="{Binding OpenLabel}" Tag="{Binding}" Click="OnToggleOpen" IsEnabled="{Binding CanOpen}" MinWidth="92" Margin="0,0,8,0">
                                                     <Button.Style>
                                                         <Style TargetType="Button" BasedOn="{StaticResource Spoof.PrimaryButton}">
                                                             <Setter Property="Height" Value="34" />
@@ -107,7 +107,7 @@
                                                 <Button Content="Refresh" Tag="{Binding}" Click="OnValidate" IsEnabled="{Binding CanValidate}"
                                                         Style="{StaticResource Spoof.OutlineButton}" Height="34" Padding="14,0" FontSize="13" Margin="0,0,8,0" />
                                                 <Button Content="Delete" Tag="{Binding}" Click="OnDelete" IsEnabled="{Binding CanDelete}"
-                                                        Style="{StaticResource Spoof.GhostButton}" Foreground="{DynamicResource Spoof.Destructive}" Height="34" Padding="10,0" FontSize="13" />
+                                                        Style="{StaticResource Spoof.RowDanger}" Height="34" Padding="12,0" FontSize="13" />
                                             </StackPanel>
                                             <StackPanel VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
