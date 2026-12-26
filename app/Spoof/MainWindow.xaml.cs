@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -9,16 +10,32 @@ using Spoof.Interop;
 
 namespace Spoof;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    Visibility _detailsVisibility = Visibility.Collapsed;
+    public Visibility DetailsVisibility
+    {
+        get => _detailsVisibility;
+        set
+        {
+            if (_detailsVisibility == value) return;
+            _detailsVisibility = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DetailsVisibility)));
+        }
+    }
+
     readonly ObservableCollection<string> _logs = new();
     readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(2) };
     readonly DispatcherTimer _extTick = new() { Interval = TimeSpan.FromSeconds(3) };
     bool _extBusy;
+    string _lastSig = "";
 
     public MainWindow()
     {
         InitializeComponent();
+        DataContext = this;
         LogList.ItemsSource = _logs;
 
         SourceInitialized += (_, _) =>
@@ -33,8 +50,7 @@ public partial class MainWindow : Window
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
-            RootText.Text = Store.Root;
-            ShowPage(IdentitiesPage);
+            ShowPage(ProfilesPage);
             Refresh();
         };
 
@@ -69,8 +85,6 @@ public partial class MainWindow : Window
         if (ActivityPage.Visibility == Visibility.Visible) LogScroll.ScrollToEnd();
     }
 
-    string _lastSig = "";
-
     void Refresh()
     {
         var list = Store.LoadProfiles();
@@ -83,17 +97,23 @@ public partial class MainWindow : Window
 
     void ShowPage(FrameworkElement page)
     {
-        foreach (var p in new FrameworkElement[] { IdentitiesPage, ActivityPage, AboutPage })
+        foreach (var p in new FrameworkElement[] { ProfilesPage, ActivityPage })
             p.Visibility = ReferenceEquals(p, page) ? Visibility.Visible : Visibility.Collapsed;
-        PageScroll.ScrollToTop();
         page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)));
         if (ReferenceEquals(page, ActivityPage)) LogScroll.ScrollToEnd();
     }
 
     void OnPageChecked(object sender, RoutedEventArgs e)
     {
-        if (IdentitiesPage is null) return; // during InitializeComponent, before fields exist
+        if (ProfilesPage is null) return;
         if (sender is RadioButton { Tag: FrameworkElement page }) ShowPage(page);
+    }
+
+    void OnToggleDetails(object sender, RoutedEventArgs e)
+    {
+        bool show = DetailsVisibility != Visibility.Visible;
+        DetailsVisibility = show ? Visibility.Visible : Visibility.Collapsed;
+        DetailsBtn.Content = show ? "Hide details" : "Show details";
     }
 
     internal void NewIdentity() => Store.StartNew();
@@ -115,7 +135,7 @@ public partial class MainWindow : Window
     void OnDelete(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: ProfileVm vm }) return;
-        if (MessageBox.Show(this, $"Delete {vm.Name} and its data?", "Spoof", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(this, $"Delete {vm.Title} and its data?", "Spoof", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         Task.Run(() => Store.DeleteProfile(vm.Name));
     }
 
@@ -123,7 +143,7 @@ public partial class MainWindow : Window
     {
         var profiles = Store.LoadProfiles();
         if (profiles.Count == 0) return;
-        if (MessageBox.Show(this, $"Delete ALL {profiles.Count} identities and their data? This cannot be undone.", "Spoof", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(this, $"Delete ALL {profiles.Count} profiles and their data? This cannot be undone.", "Spoof", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         Task.Run(Store.DeleteAll);
     }
 

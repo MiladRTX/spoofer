@@ -13,6 +13,7 @@ namespace Spoof.Data;
 public sealed class ProfileVm
 {
     public string Name { get; init; } = "";
+    public string Title => Name.Length > 1 && Name[0] == 'p' && int.TryParse(Name.AsSpan(1), out var n) ? $"Profile {n}" : Name;
     public string Created { get; init; } = "";
     public string Device { get; init; } = "";
     public string Fjs { get; init; } = "—";
