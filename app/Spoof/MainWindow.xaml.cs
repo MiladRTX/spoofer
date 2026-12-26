@@ -31,6 +31,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     readonly DispatcherTimer _extTick = new() { Interval = TimeSpan.FromSeconds(3) };
     bool _extBusy;
     string _lastSig = "";
+    readonly DispatcherTimer _scanTick = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    string? _scanning;
 
     public MainWindow()
     {
@@ -59,6 +61,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         _tick.Tick += (_, _) => Refresh();
         _tick.Start();
+
+        _scanTick.Tick += (_, _) =>
+        {
+            if (_scanning is null) return;
+            if (Store.StateOf(_scanning) != "validating") HideScanVeil();
+        };
 
         _extTick.Tick += async (_, _) =>
         {
@@ -116,7 +124,32 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         DetailsBtn.Content = show ? "Hide details" : "Show details";
     }
 
-    internal void NewIdentity() => Store.StartNew();
+    internal void NewIdentity()
+    {
+        var name = Store.StartNew();
+        ShowScanVeil(name);
+    }
+
+    void ShowScanVeil(string name)
+    {
+        string label = name.Length > 1 && name[0] == 'p' && int.TryParse(name.AsSpan(1), out var n)
+            ? $"Profile {n}"
+            : name;
+        ScanTitle.Text = $"Checking {label}…";
+        ScanHint.Text = $"Please wait — when this closes, click “Open” on {label}.";
+        _scanning = name;
+        ScanVeil.Visibility = Visibility.Visible;
+        ScanVeil.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
+        _scanTick.Start();
+    }
+
+    void HideScanVeil()
+    {
+        _scanTick.Stop();
+        _scanning = null;
+        ScanVeil.Visibility = Visibility.Collapsed;
+        Refresh();
+    }
 
     void OnNewIdentity(object sender, RoutedEventArgs e) => NewIdentity();
 

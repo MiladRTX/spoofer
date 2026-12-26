@@ -138,11 +138,48 @@ public static class Store
 
     public static void StartValidate(string name) => Start(name, "validate.js", name);
     public static void StartLaunch(string name) => Start(name, "launch.js", name, "https://www.ubereats.com/dk/");
-    public static void StartNew()
+    public static string StartNew()
     {
         var name = NextProfileName();
         Log($"[{name}] created + validating");
         Start(name, "validate.js", name);
+        return name;
+    }
+
+    /// <summary>Main window handle of the Chrome window opened for a profile (0 if none yet).</summary>
+    public static IntPtr FindProfileWindow(string name)
+    {
+        try
+        {
+            var ps = "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object { $_.CommandLine -match 'profiles[\\\\/]" + name + "[\\\\/]userdata' } | ForEach-Object { $_.ProcessId }";
+            var psi = new ProcessStartInfo
+            {
+                FileName = "powershell",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-Command");
+            psi.ArgumentList.Add(ps);
+            using var p = Process.Start(psi);
+            if (p is null) return IntPtr.Zero;
+            var output = p.StandardOutput.ReadToEnd();
+            p.WaitForExit(4000);
+            foreach (var line in output.Split('\n'))
+            {
+                if (!int.TryParse(line.Trim(), out int pid)) continue;
+                try
+                {
+                    using var pr = Process.GetProcessById(pid);
+                    if (pr.MainWindowHandle != IntPtr.Zero) return pr.MainWindowHandle;
+                }
+                catch { }
+            }
+        }
+        catch { }
+        return IntPtr.Zero;
     }
 
     static void Start(string name, string script, params string[] args)

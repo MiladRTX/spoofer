@@ -5,6 +5,7 @@ import { loadProfile, userDataDir, findChromium, profileDir } from './profile.js
 import { buildInitScript } from './stealth.js';
 
 const DEFAULT_ARGS = [
+  '--test-type',
   '--disable-blink-features=AutomationControlled',
   '--no-first-run',
   '--no-default-browser-check',
