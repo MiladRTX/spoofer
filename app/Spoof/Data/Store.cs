@@ -450,8 +450,11 @@ public static class Store
             });
         }
 
-        return list.OrderByDescending(p => p.Created, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
+        return list.OrderBy(p => ProfileOrder(p.Name)).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
     }
+
+    static int ProfileOrder(string name) =>
+        name.Length > 1 && name[0] == 'p' && int.TryParse(name.AsSpan(1), out var n) ? n : int.MaxValue;
 
     static string ShortGpu(string s)
     {
